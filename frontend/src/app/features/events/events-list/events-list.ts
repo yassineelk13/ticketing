@@ -1,30 +1,36 @@
-import { DatePipe } from '@angular/common';
+// import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+// import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+// import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of, Subject, switchMap, tap } from 'rxjs';
-import { EVENT_TYPE_LABELS, EventResponse } from '../../../core/models/event.model';
+import { EventResponse } from '../../../core/models/event.model';
 import { EventFilters, EventService } from '../event.service';
+
+import { EventCard } from '../../../shared/event-card/event-card';
+import { EmptyState } from '../../../shared/state/empty-state';
+import { ErrorState } from '../../../shared/state/error-state';
+import { LoadingState } from '../../../shared/state/loading-state';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-events-list',
   imports: [
-    DatePipe,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
-    MatCardModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
+    EventCard,
+    EmptyState,
+    ErrorState,
+    LoadingState,
   ],
   templateUrl: './events-list.html',
   styleUrl: './events-list.scss',
@@ -38,7 +44,6 @@ export class EventsList {
   protected readonly state = signal<LoadState>('loading');
   protected readonly events = signal<EventResponse[]>([]);
   protected readonly filtered = signal(false);
-  protected readonly typeLabels = EVENT_TYPE_LABELS;
 
   constructor() {
     this.searches

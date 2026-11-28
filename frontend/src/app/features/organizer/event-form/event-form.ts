@@ -12,7 +12,6 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, finalize, map, merge, of, Subject, switchMap, tap } from 'rxjs';
@@ -38,6 +37,9 @@ import {
   uniqueAttributeKeys,
 } from '../event-form-utils';
 
+import { ErrorState } from '../../../shared/state/error-state';
+import { LoadingState } from '../../../shared/state/loading-state';
+
 type LoadState = 'loading' | 'ready' | 'notFound' | 'forbidden' | 'error';
 type AttributeGroup = FormGroup<{ key: FormControl<string>; value: FormControl<string> }>;
 
@@ -54,7 +56,8 @@ interface LoadResult {
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
+    ErrorState,
+    LoadingState,
     MatSelectModule,
   ],
   templateUrl: './event-form.html',

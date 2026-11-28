@@ -16,16 +16,10 @@
 
   @switch (state()) {
     @case ('loading') {
-      <div class="state" role="status">
-        <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement" />
-        <p>Chargement de vos billets…</p>
-      </div>
+      <app-loading-state message="Chargement de vos billets…" />
     }
     @case ('error') {
-      <div class="state" role="alert">
-        <p>Impossible de charger vos billets.</p>
-        <button mat-flat-button type="button" class="retry" (click)="reload()">Réessayer</button>
-      </div>
+      <app-error-state message="Impossible de charger vos billets." (retry)="reload()" />
     }
     @default {
       @if (views().length > 0) {
@@ -93,10 +87,9 @@
           }
         </ul>
       } @else {
-        <div class="state" role="status">
-          <p>Vous n’avez pas encore de billet.</p>
+        <app-empty-state message="Vous n’avez pas encore de billet.">
           <a mat-flat-button routerLink="/events">Découvrir les événements</a>
-        </div>
+        </app-empty-state>
       }
     }
   }

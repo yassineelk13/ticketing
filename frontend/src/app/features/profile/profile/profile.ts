@@ -5,13 +5,16 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+// import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { catchError, finalize, map, of, Subject, switchMap, tap } from 'rxjs';
 import { toUserMessage } from '../../../core/http/problem';
 import { ROLE_LABELS, UserResponse } from '../../../core/models/user.model';
 import { NotificationService } from '../../../core/notification/notification.service';
 import { applyServerErrors, fieldError } from '../../../shared/forms/form-errors';
 import { UserService } from '../user.service';
+
+import { ErrorState } from '../../../shared/state/error-state';
+import { LoadingState } from '../../../shared/state/loading-state';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -27,7 +30,8 @@ interface LoadResult {
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
+    ErrorState,
+    LoadingState,
   ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
