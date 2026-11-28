@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+// import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { catchError, finalize, map, of, Subject, switchMap, tap } from 'rxjs';
 import { toUserMessage } from '../../../core/http/problem';
@@ -17,11 +17,23 @@ import { describeStatusChanges, hasPendingTickets, watchTickets } from '../ticke
 import { TicketService } from '../ticket.service';
 import { TicketView, TicketViewService } from '../ticket-view.service';
 
+import { EmptyState } from '../../../shared/state/empty-state';
+import { ErrorState } from '../../../shared/state/error-state';
+import { LoadingState } from '../../../shared/state/loading-state';
+
 type LoadState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-my-tickets',
-  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatProgressSpinnerModule],
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    EmptyState,
+    ErrorState,
+    LoadingState,
+  ],
   templateUrl: './my-tickets.html',
   styleUrl: './my-tickets.scss',
 })

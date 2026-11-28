@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+// import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { catchError, map, merge, of, Subject, switchMap, tap } from 'rxjs';
@@ -11,6 +11,9 @@ import { EVENT_TYPE_LABELS, EventResponse } from '../../../core/models/event.mod
 import { attributeEntries } from '../event-attributes';
 import { EventService } from '../event.service';
 import { ReserveButton } from '../../tickets/reserve-button/reserve-button';
+
+import { ErrorState } from '../../../shared/state/error-state';
+import { LoadingState } from '../../../shared/state/loading-state';
 
 type LoadState = 'loading' | 'ready' | 'notFound' | 'error';
 
@@ -21,7 +24,7 @@ interface LoadResult {
 
 @Component({
   selector: 'app-event-detail',
-  imports: [DatePipe, RouterLink, MatButtonModule, MatProgressSpinnerModule, ReserveButton],
+  imports: [DatePipe, RouterLink, MatButtonModule, ErrorState, LoadingState, ReserveButton],
   templateUrl: './event-detail.html',
   styleUrl: './event-detail.scss',
 })

@@ -3,28 +3,23 @@
 
 @switch (state()) {
   @case ('loading') {
-    <div class="state" role="status">
-      <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement" />
-      <p>Chargement…</p>
-    </div>
+    <app-loading-state />
   }
   @case ('notFound') {
-    <div class="state" role="alert">
-      <p>Cet événement n’existe pas ou a été supprimé.</p>
+    <app-error-state message="Cet événement n’existe pas ou a été supprimé." [retryable]="false">
       <a mat-flat-button routerLink="/organizer/events">Retour à mes événements</a>
-    </div>
+    </app-error-state>
   }
   @case ('forbidden') {
-    <div class="state" role="alert">
-      <p>Vous ne pouvez modifier que vos propres événements.</p>
+    <app-error-state
+      message="Vous ne pouvez modifier que vos propres événements."
+      [retryable]="false"
+    >
       <a mat-flat-button routerLink="/organizer/events">Retour à mes événements</a>
-    </div>
+    </app-error-state>
   }
   @case ('error') {
-    <div class="state" role="alert">
-      <p>Impossible de charger l’événement.</p>
-      <button mat-flat-button type="button" class="retry" (click)="retry()">Réessayer</button>
-    </div>
+    <app-error-state message="Impossible de charger l’événement." (retry)="retry()" />
   }
   @default {
     <form class="event-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>

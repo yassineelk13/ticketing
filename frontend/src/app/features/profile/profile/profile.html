@@ -3,16 +3,10 @@
 
   @switch (state()) {
     @case ('loading') {
-      <div class="state" role="status">
-        <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement" />
-        <p>Chargement de votre profil…</p>
-      </div>
+      <app-loading-state message="Chargement de votre profil…" />
     }
     @case ('error') {
-      <div class="state" role="alert">
-        <p>Impossible de charger votre profil.</p>
-        <button mat-flat-button type="button" class="retry" (click)="reload()">Réessayer</button>
-      </div>
+      <app-error-state message="Impossible de charger votre profil." (retry)="reload()" />
     }
     @default {
       @if (profile(); as current) {
