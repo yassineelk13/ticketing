@@ -55,4 +55,21 @@ jobs:
           name: playwright-report
           path: frontend/playwright-report/
           retention-days: 7
-  
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build -t billetterie-frontend frontend
+      - name: Smoke test the image
+        run: |
+          # No gateway in CI: point the proxy at a closed port so nginx starts (it should answer 502).
+          docker run -d --name web -p 8081:80 -e API_UPSTREAM=http://127.0.0.1:9 billetterie-frontend
+          for i in $(seq 1 20); do curl -sf http://localhost:8081/ > /dev/null && break; sleep 1; done
+          curl -sf http://localhost:8081/ | grep -q "app-root"
+          curl -sf http://localhost:8081/events/42 | grep -q "app-root"
+          curl -sI http://localhost:8081/ | grep -qi "content-security-policy"
+          curl -sI http://localhost:8081/ | grep -qi "x-content-type-options: nosniff"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/missing.js)" = "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/api/events)" = "502"
