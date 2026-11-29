@@ -2,16 +2,25 @@
 
 An event ticketing platform built as a set of microservices. Organizers publish events with a limited number of seats, users reserve tickets, and the system stays correct when many people try to book the last seats at the same time.
 
+A web frontend (Angular) lets visitors browse events, users reserve tickets and follow their payment live, and organizers manage their events. See [`frontend/`](frontend/README.md).
+
+| Events (light) | Events (dark) | On a phone |
+|---|---|---|
+| ![Events list, light](docs/screenshots/events-light.png) | ![Events list, dark](docs/screenshots/events-dark.png) | ![Events list on a phone](docs/screenshots/events-mobile.png) |
+
 ![user-service](https://github.com/yassineelk13/ticketing/actions/workflows/user-service.yml/badge.svg)
 ![event-service](https://github.com/yassineelk13/ticketing/actions/workflows/event-service.yml/badge.svg)
 ![ticket-service](https://github.com/yassineelk13/ticketing/actions/workflows/ticket-service.yml/badge.svg)
 ![payment-service](https://github.com/yassineelk13/ticketing/actions/workflows/payment-service.yml/badge.svg)
 ![notification-service](https://github.com/yassineelk13/ticketing/actions/workflows/notification-service.yml/badge.svg)
+![frontend](https://github.com/yassineelk13/ticketing/actions/workflows/frontend-ci.yml/badge.svg)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
+    browser([Browser]) --> web["frontend (nginx)"]
+    web -- "/api/*" --> gateway
     client([Client]) --> gateway[API Gateway :8080]
     gateway --> user[user-service :8081]
     gateway --> event[event-service :8082]
@@ -40,6 +49,7 @@ Every service owns its database. Services discover each other through Eureka (`d
 | `notification-service` | Simulated confirmation messages, driven by Kafka | none |
 | `api-gateway` | Single entry point and routing | none |
 | `discovery-server` | Service discovery (Eureka) | none |
+| `frontend` | Web application (Angular), served by nginx, forwards `/api/*` to the gateway | none |
 
 ## What happens when a user books a ticket
 
@@ -63,6 +73,7 @@ Every service owns its database. Services discover each other through Eureka (`d
 ## Tech stack
 
 Java 25, Spring Boot 4, Spring Security (JWT resource server), Spring Data JPA and MongoDB, Spring Cloud (Gateway, Eureka), Spring for Apache Kafka, Redis, PostgreSQL, Docker and Docker Compose, GitHub Actions, JUnit 5, Mockito, Testcontainers.
+Frontend: Angular 22, TypeScript, Angular Material, RxJS, Vitest, Playwright, axe-core, nginx.
 
 ## Run it locally
 
@@ -81,6 +92,25 @@ docker compose up -d --build
 ```
 
 The first build downloads dependencies and takes a few minutes. When `docker compose ps` shows every container up, open the Eureka dashboard at <http://localhost:8761> to see the registered services. Everything is reachable through the gateway on port 8080.
+
+
+### Frontend
+
+With the backend running, start the web application (requirements and details in [`frontend/README.md`](frontend/README.md)):
+
+```bash
+cd frontend
+npm ci
+npm start        # http://localhost:4200
+```
+
+Or run the Docker image, which serves the application and forwards `/api/*` to the gateway:
+
+```bash
+docker build -t billetterie-frontend frontend
+docker run -p 4300:80 -e API_UPSTREAM=http://host.docker.internal:8080 \
+  --add-host=host.docker.internal:host-gateway billetterie-frontend
+```
 
 ## Try it
 
@@ -147,6 +177,7 @@ These are deliberate simplifications of a learning project:
 - Single-node Kafka, no monitoring stack, and the default development credentials in `.env.example` are not meant for production.
 - A cached event can be stale for up to ten minutes in a rare race between a read and an update.
 - Event deletion is not supported: cancelling an event would need to refund the tickets already sold.
+- The limitations of the web frontend are listed in [frontend/README.md](frontend/README.md#known-limitations).
 
 ## Repository layout
 
@@ -160,4 +191,7 @@ ticket-service/
 payment-service/
 notification-service/
 docker-compose.yml    the whole stack
+frontend/             Angular web application (nginx image)
+docs/screenshots/ screenshots used in the READMEs
 ```
+
