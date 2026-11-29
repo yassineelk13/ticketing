@@ -30,3 +30,10 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   SPORT: 'Sport',
   OTHER: 'Autre',
 };
+
+export const EVENT_TYPE_ICONS: Record<EventType, string> = {
+  CONCERT: 'music_note',
+  CONFERENCE: 'record_voice_over',
+  SPORT: 'sports_soccer',
+  OTHER: 'celebration',
+};

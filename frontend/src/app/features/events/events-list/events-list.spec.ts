@@ -99,4 +99,14 @@ describe('EventsList', () => {
 
     expect(text()).toContain('Aucun événement ne correspond à votre recherche.');
   });
+
+  it('shows how many events were found', async () => {
+    fixture.detectChanges();
+    httpMock
+      .expectOne('/api/events')
+      .flush([makeEvent('1', 'Concert Gnawa'), makeEvent('2', 'Rap marocaine')]);
+    await settle();
+
+    expect(root().querySelector('.results-count')?.textContent).toContain('2 événements');
+  });
 });

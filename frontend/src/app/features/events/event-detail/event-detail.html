@@ -1,4 +1,7 @@
-<a class="back" routerLink="/events">← Retour aux événements</a>
+<a class="back" routerLink="/events">
+  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+  Retour aux événements
+</a>
 
 @switch (state()) {
   @case ('loading') {
@@ -14,36 +17,51 @@
   }
   @default {
     @if (event(); as details) {
-      <article>
-        <h1>{{ details.title }}</h1>
-        <p class="type">{{ typeLabels[details.type] }}</p>
+      <article [attr.data-type]="details.type">
+        <header class="detail-hero">
+          <span class="type-chip">
+            <mat-icon aria-hidden="true">{{ typeIcons[details.type] }}</mat-icon>
+            {{ typeLabels[details.type] }}
+          </span>
+          <h1>{{ details.title }}</h1>
+          <ul class="facts-row">
+            <li>
+              <mat-icon aria-hidden="true">schedule</mat-icon>
+              <time [attr.datetime]="details.startDate">
+                {{ details.startDate | date: 'EEEE d MMMM y, HH:mm' }}
+              </time>
+            </li>
+            <li>
+              <mat-icon aria-hidden="true">place</mat-icon>
+              <span>{{ details.venue }}, {{ details.city }}</span>
+            </li>
+            <li>
+              <mat-icon aria-hidden="true">group</mat-icon>
+              <span>{{ details.totalSeats }} places au total</span>
+            </li>
+          </ul>
+        </header>
 
-        <dl class="facts">
-          <dt>Date</dt>
-          <dd>
-            <time [attr.datetime]="details.startDate">
-              {{ details.startDate | date: 'EEEE d MMMM y, HH:mm' }}
-            </time>
-          </dd>
-          <dt>Lieu</dt>
-          <dd>{{ details.venue }}, {{ details.city }}</dd>
-          <dt>Capacité</dt>
-          <dd>{{ details.totalSeats }} places au total</dd>
-        </dl>
+        <div class="detail-layout">
+          <div class="detail-main">
+            <h2>Description</h2>
+            <p>{{ details.description || 'Aucune description.' }}</p>
 
-        <h2>Description</h2>
-        <p>{{ details.description || 'Aucune description.' }}</p>
-
-        @if (attributes().length > 0) {
-          <h2>Informations complémentaires</h2>
-          <dl class="facts">
-            @for (attribute of attributes(); track attribute.key) {
-              <dt>{{ attribute.label }}</dt>
-              <dd>{{ attribute.value }}</dd>
+            @if (attributes().length > 0) {
+              <h2>Informations complémentaires</h2>
+              <dl class="facts">
+                @for (attribute of attributes(); track attribute.key) {
+                  <dt>{{ attribute.label }}</dt>
+                  <dd>{{ attribute.value }}</dd>
+                }
+              </dl>
             }
-          </dl>
-        }
-        <app-reserve-button [eventId]="details.id" />
+          </div>
+
+          <aside class="detail-side" aria-label="Réservation">
+            <app-reserve-button [eventId]="details.id" />
+          </aside>
+        </div>
       </article>
     }
   }

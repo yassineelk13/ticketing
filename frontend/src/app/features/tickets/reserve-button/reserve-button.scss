@@ -1,8 +1,12 @@
 :host {
   display: block;
-  margin-top: 24px;
+}
+
+.reserve,
+.login {
+  width: 100%;
 }
 
 .confirmation {
-  margin-top: 12px;
+  margin: 12px 0 0;
 }
