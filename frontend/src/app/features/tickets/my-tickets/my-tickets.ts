@@ -3,14 +3,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 // import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { catchError, finalize, map, of, Subject, switchMap, tap } from 'rxjs';
 import { toUserMessage } from '../../../core/http/problem';
 import { EventResponse } from '../../../core/models/event.model';
-import { TICKET_STATUS_LABELS } from '../../../core/models/ticket.model';
+import { TICKET_STATUS_ICONS, TICKET_STATUS_LABELS } from '../../../core/models/ticket.model';
 import { NotificationService } from '../../../core/notification/notification.service';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog';
 import { describeStatusChanges, hasPendingTickets, watchTickets } from '../ticket-polling';
@@ -29,7 +29,7 @@ type LoadState = 'loading' | 'ready' | 'error';
     DatePipe,
     RouterLink,
     MatButtonModule,
-    MatCardModule,
+    MatIconModule,
     EmptyState,
     ErrorState,
     LoadingState,
@@ -51,6 +51,7 @@ export class MyTickets {
   protected readonly cancellingId = signal<string | null>(null);
   protected readonly hasPending = computed(() => hasPendingTickets(this.views()));
   protected readonly statusLabels = TICKET_STATUS_LABELS;
+  protected readonly statusIcons = TICKET_STATUS_ICONS;
 
   constructor() {
     this.reloads

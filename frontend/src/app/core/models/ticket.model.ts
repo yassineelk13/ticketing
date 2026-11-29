@@ -16,3 +16,9 @@ export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
   PAID: 'Payé',
   CANCELLED: 'Annulé',
 };
+
+export const TICKET_STATUS_ICONS: Record<TicketStatus, string> = {
+  RESERVED: 'hourglass_top',
+  PAID: 'check_circle',
+  CANCELLED: 'cancel',
+};

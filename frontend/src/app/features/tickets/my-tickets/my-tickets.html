@@ -1,5 +1,5 @@
 <section>
-  <div class="header">
+  <div class="page-header">
     <h1>Mes billets</h1>
     <button
       mat-button
@@ -35,27 +35,17 @@
         <ul class="tickets">
           @for (view of views(); track view.ticket.id) {
             <li>
-              <mat-card class="ticket-card">
-                <mat-card-header>
-                  <mat-card-title>
+              <article class="ticket-card" [attr.data-status]="view.ticket.status">
+                <div class="ticket-main">
+                  <h2 class="ticket-title">
                     @if (view.event; as event) {
                       <a [routerLink]="['/events', event.id]">{{ event.title }}</a>
                     } @else {
                       Événement indisponible
                     }
-                  </mat-card-title>
-                  <mat-card-subtitle>
-                    Billet n° {{ view.ticket.id.slice(0, 8) }}
-                  </mat-card-subtitle>
-                </mat-card-header>
-                <mat-card-content>
-                  <p>
-                    <span class="status" [attr.data-status]="view.ticket.status">
-                      {{ statusLabels[view.ticket.status] }}
-                    </span>
-                  </p>
+                  </h2>
                   @if (view.event; as event) {
-                    <p>
+                    <p class="ticket-meta">
                       <time [attr.datetime]="event.startDate">
                         {{ event.startDate | date: 'EEEE d MMMM y, HH:mm' }}
                       </time>
@@ -65,9 +55,15 @@
                   <p class="reserved-at">
                     Réservé le {{ view.ticket.createdAt | date: 'd MMMM y, HH:mm' }}
                   </p>
-                </mat-card-content>
-                @if (view.ticket.status !== 'CANCELLED') {
-                  <mat-card-actions>
+                </div>
+
+                <div class="ticket-side">
+                  <span class="status" [attr.data-status]="view.ticket.status">
+                    <mat-icon aria-hidden="true">{{ statusIcons[view.ticket.status] }}</mat-icon>
+                    {{ statusLabels[view.ticket.status] }}
+                  </span>
+                  <p class="ticket-number">Billet n° {{ view.ticket.id.slice(0, 8) }}</p>
+                  @if (view.ticket.status !== 'CANCELLED') {
                     <button
                       mat-button
                       type="button"
@@ -80,9 +76,9 @@
                     >
                       Annuler le billet
                     </button>
-                  </mat-card-actions>
-                }
-              </mat-card>
+                  }
+                </div>
+              </article>
             </li>
           }
         </ul>
