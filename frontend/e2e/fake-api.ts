@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import type { Page, Request, Route } from '@playwright/test';
 
-type Role = 'USER' | 'ORGANIZER';
-type TicketStatus = 'RESERVED' | 'PAID' | 'CANCELLED';
+export type Role = 'USER' | 'ORGANIZER';
+export type TicketStatus = 'RESERVED' | 'PAID' | 'CANCELLED';
 
-interface FakeUser {
+export interface FakeUser {
   id: string;
   email: string;
   password: string;
@@ -13,11 +13,23 @@ interface FakeUser {
   role: Role;
 }
 
-interface FakeTicket {
+export interface FakeTicket {
   id: string;
   eventId: string;
   status: TicketStatus;
   createdAt: string;
+}
+
+export interface FakeApiOptions {
+  /** true (default): a RESERVED ticket becomes PAID on the first refresh. false: statuses never change. */
+  autoPay?: boolean;
+}
+
+export interface FakeApi {
+  /** Creates a user and stores its session token before the page loads. */
+  signIn(role: Role): Promise<FakeUser>;
+  /** Adds a ticket to the simulated database. */
+  addTicket(eventId: string, status: TicketStatus): FakeTicket;
 }
 
 const EVENTS = [
@@ -47,9 +59,11 @@ const EVENTS = [
   },
 ];
 
+function encode(value: object): string {
+  return Buffer.from(JSON.stringify(value)).toString('base64url');
+}
+
 function makeJwt(user: FakeUser): string {
-  const encode = (value: object): string =>
-    Buffer.from(JSON.stringify(value)).toString('base64url');
   const exp = Math.floor(Date.now() / 1000) + 3600;
   return [
     encode({ alg: 'HS256', typ: 'JWT' }),
@@ -66,15 +80,45 @@ function readBody(request: Request): Record<string, unknown> {
   }
 }
 
+function subjectOf(request: Request): string | null {
+  const token = (request.headers()['authorization'] ?? '').replace(/^Bearer\s+/i, '');
+  const payload = token.split('.')[1];
+  if (!payload) {
+    return null;
+  }
+  try {
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      sub?: unknown;
+    };
+    return typeof claims.sub === 'string' ? claims.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+function publicProfile(user: FakeUser) {
+  return {
+    id: user.id,
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    role: user.role,
+  };
+}
+
 /**
  * A small in-memory copy of the backend API, answered at the browser level.
- * Payment is simulated like the real one, but deterministic: a reserved ticket becomes PAID
- * the second time the ticket list is requested (that is, on the first polling refresh).
+ * By default a reserved ticket becomes PAID the second time the ticket list is requested
+ * (the first polling refresh), so the live status update can be tested without waiting.
  */
-export async function installFakeApi(page: Page): Promise<void> {
+export async function installFakeApi(page: Page, options: FakeApiOptions = {}): Promise<FakeApi> {
+  const autoPay = options.autoPay ?? true;
   const users = new Map<string, FakeUser>();
   const tickets: FakeTicket[] = [];
   let ticketListReads = 0;
+
+  const findById = (id: string | null): FakeUser | undefined =>
+    id ? [...users.values()].find((user) => user.id === id) : undefined;
 
   const reply = (route: Route, status: number, body?: unknown): Promise<void> =>
     route.fulfill({
@@ -110,13 +154,7 @@ export async function installFakeApi(page: Page): Promise<void> {
           role: body['role'] === 'ORGANIZER' ? 'ORGANIZER' : 'USER',
         };
         users.set(email, user);
-        return reply(route, 201, {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          role: user.role,
-        });
+        return reply(route, 201, publicProfile(user));
       }
 
       if (method === 'POST' && path === '/users/login') {
@@ -129,6 +167,21 @@ export async function installFakeApi(page: Page): Promise<void> {
           tokenType: 'Bearer',
           expiresInSeconds: 3600,
         });
+      }
+
+      if (path === '/users/me') {
+        const user = loggedIn ? findById(subjectOf(request)) : undefined;
+        if (!user) {
+          return reply(route, 401);
+        }
+        if (method === 'GET') {
+          return reply(route, 200, publicProfile(user));
+        }
+        if (method === 'PUT') {
+          user.firstName = String(body['firstName'] ?? user.firstName);
+          user.lastName = String(body['lastName'] ?? user.lastName);
+          return reply(route, 200, publicProfile(user));
+        }
       }
 
       if (method === 'GET' && path === '/events') {
@@ -166,7 +219,7 @@ export async function installFakeApi(page: Page): Promise<void> {
           return reply(route, 401);
         }
         ticketListReads += 1;
-        if (ticketListReads > 1) {
+        if (autoPay && ticketListReads > 1) {
           for (const ticket of tickets) {
             if (ticket.status === 'RESERVED') {
               ticket.status = 'PAID';
@@ -180,4 +233,33 @@ export async function installFakeApi(page: Page): Promise<void> {
       return reply(route, 501, { title: 'Not mocked', detail: `${method} ${path}` });
     },
   );
+
+  return {
+    async signIn(role) {
+      const user: FakeUser = {
+        id: role === 'ORGANIZER' ? 'org-1' : randomUUID(), // org-1 owns the simulated events
+        email: `${role.toLowerCase()}@example.com`,
+        password: 'password123',
+        firstName: role === 'ORGANIZER' ? 'Omar' : 'Aya',
+        lastName: 'Benali',
+        role,
+      };
+      users.set(user.email, user);
+      await page.addInitScript((token: string) => {
+        sessionStorage.setItem('billetterie.access-token', token);
+      }, makeJwt(user));
+      return user;
+    },
+
+    addTicket(eventId, status) {
+      const ticket: FakeTicket = {
+        id: randomUUID(),
+        eventId,
+        status,
+        createdAt: new Date().toISOString(),
+      };
+      tickets.push(ticket);
+      return ticket;
+    },
+  };
 }
