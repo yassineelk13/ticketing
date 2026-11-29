@@ -1,21 +1,100 @@
-<mat-toolbar>
-  <a class="brand" routerLink="/">Billetterie</a>
-  <span class="spacer"></span>
-  <a mat-button routerLink="/events" routerLinkActive="active">Événements</a>
-  @if (auth.isAuthenticated()) {
-    <span class="user">{{ auth.claims()?.email }}</span>
-    <a mat-button routerLink="/tickets" routerLinkActive="active">Mes billets</a>
-    <a mat-button routerLink="/profile" routerLinkActive="active">Profil</a>
-    @if (auth.role() === 'ORGANIZER') {
-      <a mat-button routerLink="/organizer/events" routerLinkActive="active">Mes événements</a>
-    }
-    <button mat-button type="button" (click)="logout()">Déconnexion</button>
-  } @else {
-    <a mat-button routerLink="/login" routerLinkActive="active">Connexion</a>
-    <a mat-button routerLink="/register" routerLinkActive="active">Inscription</a>
-  }
-</mat-toolbar>
+<a class="skip-link" href="#main" (click)="skipToContent($event, main)">Aller au contenu</a>
 
-<main class="content">
+<header class="app-header">
+  <div class="app-header__inner">
+    <a class="brand" routerLink="/" aria-label="Billetterie, accueil">
+      <mat-icon aria-hidden="true">confirmation_number</mat-icon>
+      <span>Billetterie</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a
+        class="nav-link"
+        routerLink="/events"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+      >
+        <mat-icon aria-hidden="true">event</mat-icon>
+        <span>Événements</span>
+      </a>
+      @if (auth.isAuthenticated()) {
+        <a
+          class="nav-link"
+          routerLink="/tickets"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
+          <mat-icon aria-hidden="true">local_activity</mat-icon>
+          <span>Mes billets</span>
+        </a>
+        <a
+          class="nav-link"
+          routerLink="/profile"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
+          <mat-icon aria-hidden="true">person</mat-icon>
+          <span>Profil</span>
+        </a>
+        @if (auth.role() === 'ORGANIZER') {
+          <a
+            class="nav-link"
+            routerLink="/organizer/events"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            <mat-icon aria-hidden="true">celebration</mat-icon>
+            <span>Mes événements</span>
+          </a>
+        }
+      } @else {
+        <a
+          class="nav-link"
+          routerLink="/login"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
+          <mat-icon aria-hidden="true">login</mat-icon>
+          <span>Connexion</span>
+        </a>
+        <a
+          class="nav-link nav-link--cta"
+          routerLink="/register"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
+          <mat-icon aria-hidden="true">person_add</mat-icon>
+          <span>Inscription</span>
+        </a>
+      }
+    </nav>
+
+    <div class="header-actions">
+      <button
+        mat-icon-button
+        type="button"
+        class="theme-toggle"
+        [attr.aria-label]="theme.label()"
+        [title]="theme.label()"
+        (click)="theme.cycle()"
+      >
+        <mat-icon aria-hidden="true">{{ theme.icon() }}</mat-icon>
+      </button>
+
+      @if (auth.isAuthenticated()) {
+        <div class="user-zone">
+          <span class="user">{{ auth.claims()?.email }}</span>
+          <button mat-button type="button" (click)="logout()">Déconnexion</button>
+        </div>
+      }
+    </div>
+  </div>
+</header>
+
+<main #main id="main" class="content" tabindex="-1">
   <router-outlet />
 </main>
+
+<footer class="app-footer">
+  <p>Projet de démonstration : le paiement est simulé.</p>
+</footer>

@@ -22,15 +22,15 @@
   font-weight: 500;
 
   &[data-status='PAID'] {
-    color: #1b5e20;
+    color: light-dark(#1b5e20, #81c995);
   }
 
   &[data-status='RESERVED'] {
-    color: #8a5a00;
+    color: light-dark(#8a5a00, #ffcc80);
   }
 
   &[data-status='CANCELLED'] {
-    color: #b3261e;
+    color: var(--mat-sys-error);
   }
 }
 

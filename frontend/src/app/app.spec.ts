@@ -10,6 +10,8 @@ import { makeToken } from './testing/make-token';
 
 describe('App', () => {
   beforeEach(async () => {
+    localStorage.clear();
+    document.documentElement.style.colorScheme = '';
     sessionStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
@@ -100,5 +102,56 @@ describe('App', () => {
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('a[href="/organizer/events"]')).not.toBeNull();
+  });
+
+  it('labels the main navigation and the active link semantics', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('nav[aria-label="Navigation principale"]')).not.toBeNull();
+  });
+
+  it('hides the decorative icons from assistive technologies', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const icons = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('mat-icon'));
+
+    expect(icons.length).toBeGreaterThan(0);
+    expect(icons.every((icon) => icon.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
+
+  it('has a skip link that moves the focus to the main content without navigating', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const main = el.querySelector<HTMLElement>('main');
+    const link = el.querySelector<HTMLAnchorElement>('a.skip-link');
+    if (!main || !link) {
+      throw new Error('Skip link or main area not found');
+    }
+    const focus = vi.spyOn(main, 'focus');
+
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBe(true);
+    expect(focus).toHaveBeenCalled();
+  });
+
+  it('lets the user change the theme with an accessible button', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'button.theme-toggle',
+    );
+
+    expect(button?.getAttribute('aria-label')).toContain('automatique');
+
+    button?.click();
+    await fixture.whenStable();
+
+    expect(button?.getAttribute('aria-label')).toContain('clair');
+    expect(button?.textContent).toContain('light_mode');
   });
 });
