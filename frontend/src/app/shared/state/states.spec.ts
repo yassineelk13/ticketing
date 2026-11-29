@@ -77,4 +77,12 @@ describe('EmptyState', () => {
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Rien ici');
     expect(root.querySelector('a.extra')).not.toBeNull();
   });
+
+  it('hides the decorative icon from assistive technologies', async () => {
+    const fixture = TestBed.createComponent(EmptyHost);
+    await fixture.whenStable();
+
+    const icon = (fixture.nativeElement as HTMLElement).querySelector('mat-icon');
+    expect(icon?.getAttribute('aria-hidden')).toBe('true');
+  });
 });

@@ -1,45 +1,78 @@
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
 .tickets {
   display: grid;
   gap: 16px;
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-.status {
-  display: inline-block;
-  padding: 2px 12px;
-  border: 1px solid currentColor;
-  border-radius: 12px;
-  font-weight: 500;
+.ticket-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 20px 24px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-left: 6px solid var(--ticket-accent, var(--mat-sys-outline));
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container);
 
   &[data-status='PAID'] {
-    color: light-dark(#1b5e20, #81c995);
+    --ticket-accent: light-dark(#1b5e20, #81c995);
   }
 
   &[data-status='RESERVED'] {
-    color: light-dark(#8a5a00, #ffcc80);
+    --ticket-accent: light-dark(#8a5a00, #ffcc80);
   }
 
   &[data-status='CANCELLED'] {
-    color: var(--mat-sys-error);
+    --ticket-accent: var(--mat-sys-error);
   }
 }
 
-.reserved-at {
-  opacity: 0.7;
+.ticket-main {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.ticket-title {
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-large);
+}
+
+.ticket-meta,
+.reserved-at,
+.ticket-number {
+  margin: 4px 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.ticket-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--ticket-accent);
+  font: var(--mat-sys-label-large);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
 }
 
 .polling-note {
-  opacity: 0.8;
+  color: var(--mat-sys-on-surface-variant);
   font-size: 0.9rem;
 }
 
