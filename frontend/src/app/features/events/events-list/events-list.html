@@ -1,20 +1,34 @@
 <section>
-  <h1>Événements</h1>
+  <div class="hero">
+    <h1>Trouvez votre prochaine sortie</h1>
+    <p class="hero-subtitle">
+      Concerts, conférences, sport : réservez votre place en quelques clics.
+    </p>
 
-  <form class="filters" [formGroup]="form" (ngSubmit)="search()">
-    <mat-form-field appearance="outline">
-      <mat-label>Ville</mat-label>
-      <input matInput formControlName="city" autocomplete="off" />
-    </mat-form-field>
+    <form class="filters" [formGroup]="form" (ngSubmit)="search()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Ville</mat-label>
+        <input matInput formControlName="city" autocomplete="off" />
+      </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Date</mat-label>
-      <input matInput type="date" formControlName="date" />
-    </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Date</mat-label>
+        <input matInput type="date" formControlName="date" />
+      </mat-form-field>
 
-    <button mat-flat-button type="submit">Rechercher</button>
-    <button mat-button type="button" (click)="reset()">Effacer</button>
-  </form>
+      <button mat-flat-button type="submit">Rechercher</button>
+      <button mat-button type="button" (click)="reset()">Effacer</button>
+    </form>
+  </div>
+
+  <p class="results-count" aria-live="polite">
+    @if (state() === 'ready' && events().length > 0) {
+      {{ events().length }} {{ events().length === 1 ? 'événement' : 'événements' }}
+      @if (filtered()) {
+        pour votre recherche
+      }
+    }
+  </p>
 
   @switch (state()) {
     @case ('loading') {
