@@ -32,6 +32,13 @@ export interface FakeApi {
   addTicket(eventId: string, status: TicketStatus): FakeTicket;
 }
 
+function inDays(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  date.setHours(20, 0, 0, 0);
+  return date.toISOString();
+}
+
 const EVENTS = [
   {
     id: 'evt-gnawa',
@@ -40,7 +47,7 @@ const EVENTS = [
     type: 'CONCERT',
     city: 'Agadir',
     venue: 'Theatre de Verdure',
-    startDate: '2099-12-20T20:00:00Z',
+    startDate: inDays(30),
     totalSeats: 200,
     organizerId: 'org-1',
     attributes: { artist: 'Maalem Hamid' },
@@ -52,10 +59,34 @@ const EVENTS = [
     type: 'CONCERT',
     city: 'Agadir',
     venue: 'Theatre de Verdure',
-    startDate: '2099-12-21T20:00:00Z',
+    startDate: inDays(35),
     totalSeats: 2,
     organizerId: 'org-1',
     attributes: {},
+  },
+  {
+    id: 'evt-meetup',
+    title: 'Meetup Angular',
+    description: 'Talks et réseautage autour d’Angular',
+    type: 'CONFERENCE',
+    city: 'Casablanca',
+    venue: 'Technopark',
+    startDate: inDays(45),
+    totalSeats: 120,
+    organizerId: 'org-1',
+    attributes: { language: 'Français' },
+  },
+  {
+    id: 'evt-trail',
+    title: 'Trail du Souss',
+    description: 'Course de 21 km dans l’arrière-pays',
+    type: 'SPORT',
+    city: 'Agadir',
+    venue: 'Plage d’Agadir',
+    startDate: inDays(60),
+    totalSeats: 300,
+    organizerId: 'org-1',
+    attributes: { distance: '21 km' },
   },
 ];
 
