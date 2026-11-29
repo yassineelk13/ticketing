@@ -101,4 +101,15 @@ describe('EventDetail', () => {
 
     expect(root().querySelector('h1')?.textContent).toContain('Concert Gnawa');
   });
+
+  it('shows the event type and a reservation area', async () => {
+    await open(gnawa.id);
+    httpMock.expectOne(`/api/events/${gnawa.id}`).flush(gnawa);
+    await settle();
+
+    expect(root().querySelector('.type-chip')?.textContent).toContain('Concert');
+    expect(
+      root().querySelector('aside[aria-label="Réservation"] app-reserve-button'),
+    ).not.toBeNull();
+  });
 });

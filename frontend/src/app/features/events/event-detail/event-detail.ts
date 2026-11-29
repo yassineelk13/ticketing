@@ -7,13 +7,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { catchError, map, merge, of, Subject, switchMap, tap } from 'rxjs';
-import { EVENT_TYPE_LABELS, EventResponse } from '../../../core/models/event.model';
+import {
+  EVENT_TYPE_ICONS,
+  EVENT_TYPE_LABELS,
+  EventResponse,
+} from '../../../core/models/event.model';
 import { attributeEntries } from '../event-attributes';
 import { EventService } from '../event.service';
 import { ReserveButton } from '../../tickets/reserve-button/reserve-button';
 
 import { ErrorState } from '../../../shared/state/error-state';
 import { LoadingState } from '../../../shared/state/loading-state';
+import { MatIconModule } from '@angular/material/icon';
 
 type LoadState = 'loading' | 'ready' | 'notFound' | 'error';
 
@@ -24,7 +29,15 @@ interface LoadResult {
 
 @Component({
   selector: 'app-event-detail',
-  imports: [DatePipe, RouterLink, MatButtonModule, ErrorState, LoadingState, ReserveButton],
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatButtonModule,
+    ErrorState,
+    LoadingState,
+    ReserveButton,
+    MatIconModule,
+  ],
   templateUrl: './event-detail.html',
   styleUrl: './event-detail.scss',
 })
@@ -40,6 +53,7 @@ export class EventDetail {
   protected readonly event = signal<EventResponse | null>(null);
   protected readonly attributes = computed(() => attributeEntries(this.event()?.attributes));
   protected readonly typeLabels = EVENT_TYPE_LABELS;
+  protected readonly typeIcons = EVENT_TYPE_ICONS;
 
   constructor() {
     merge(toObservable(this.id), this.reloads.pipe(map(() => this.id())))
