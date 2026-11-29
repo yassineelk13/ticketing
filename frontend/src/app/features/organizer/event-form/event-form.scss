@@ -6,7 +6,11 @@
 .event-form {
   display: flex;
   flex-direction: column;
-  max-width: 640px;
+  max-width: 720px;
+  padding: 24px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container);
 }
 
 .attributes {

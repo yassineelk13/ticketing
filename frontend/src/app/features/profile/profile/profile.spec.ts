@@ -157,4 +157,10 @@ describe('Profile', () => {
 
     expect(text()).toContain('aya@example.com');
   });
+
+  it('shows the initials of the user in the avatar', async () => {
+    await showProfile();
+
+    expect(root().querySelector('.avatar')?.textContent?.trim()).toBe('AB');
+  });
 });

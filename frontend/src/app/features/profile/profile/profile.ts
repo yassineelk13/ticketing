@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -44,6 +44,12 @@ export class Profile {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly profile = signal<UserResponse | null>(null);
+  protected readonly initials = computed(() => {
+    const current = this.profile();
+    return current
+      ? `${current.firstName.charAt(0)}${current.lastName.charAt(0)}`.toUpperCase()
+      : '';
+  });
   protected readonly saving = signal(false);
   protected readonly form = this.fb.group({
     firstName: ['', [Validators.required, Validators.pattern(/\S/)]],

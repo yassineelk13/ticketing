@@ -1,5 +1,7 @@
 <section class="profile">
-  <h1>Mon profil</h1>
+  <div class="page-header">
+    <h1>Mon profil</h1>
+  </div>
 
   @switch (state()) {
     @case ('loading') {
@@ -10,31 +12,42 @@
     }
     @default {
       @if (profile(); as current) {
-        <dl class="facts">
-          <dt>Adresse e-mail</dt>
-          <dd>{{ current.email }}</dd>
-          <dt>Type de compte</dt>
-          <dd>{{ roleLabels[current.role] }}</dd>
-        </dl>
+        <div class="surface-card">
+          <div class="identity">
+            <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+            <div>
+              <p class="full-name">{{ current.firstName }} {{ current.lastName }}</p>
+              <p class="email">{{ current.email }}</p>
+              <p class="role">{{ roleLabels[current.role] }}</p>
+            </div>
+          </div>
+        </div>
 
-        <h2>Modifier mes informations</h2>
-        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-          <mat-form-field appearance="outline">
-            <mat-label>Prénom</mat-label>
-            <input matInput formControlName="firstName" autocomplete="given-name" />
-            <mat-error>{{ fieldError(form.controls.firstName, requiredMessages) }}</mat-error>
-          </mat-form-field>
+        <div class="surface-card">
+          <h2>Modifier mes informations</h2>
+          <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+            <mat-form-field appearance="outline">
+              <mat-label>Prénom</mat-label>
+              <input matInput formControlName="firstName" autocomplete="given-name" />
+              <mat-error>{{ fieldError(form.controls.firstName, requiredMessages) }}</mat-error>
+            </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Nom</mat-label>
-            <input matInput formControlName="lastName" autocomplete="family-name" />
-            <mat-error>{{ fieldError(form.controls.lastName, requiredMessages) }}</mat-error>
-          </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Nom</mat-label>
+              <input matInput formControlName="lastName" autocomplete="family-name" />
+              <mat-error>{{ fieldError(form.controls.lastName, requiredMessages) }}</mat-error>
+            </mat-form-field>
 
-          <button mat-flat-button type="submit" class="save" [disabled]="saving() || form.pristine">
-            {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
-          </button>
-        </form>
+            <button
+              mat-flat-button
+              type="submit"
+              class="save"
+              [disabled]="saving() || form.pristine"
+            >
+              {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+            </button>
+          </form>
+        </div>
       }
     }
   }
