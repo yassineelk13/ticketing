@@ -57,3 +57,24 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+// One colour group per event type, used by the event card and the event page.
+[data-type] {
+  --type-bg: var(--mat-sys-primary-container);
+  --type-fg: var(--mat-sys-on-primary-container);
+}
+
+[data-type='CONFERENCE'] {
+  --type-bg: var(--mat-sys-tertiary-container);
+  --type-fg: var(--mat-sys-on-tertiary-container);
+}
+
+[data-type='SPORT'] {
+  --type-bg: var(--mat-sys-secondary-container);
+  --type-fg: var(--mat-sys-on-secondary-container);
+}
+
+[data-type='OTHER'] {
+  --type-bg: var(--mat-sys-surface-container-high);
+  --type-fg: var(--mat-sys-on-surface);
+}

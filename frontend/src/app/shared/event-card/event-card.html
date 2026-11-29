@@ -1,0 +1,32 @@
+<article class="event-card" [attr.data-type]="event().type">
+  <div class="banner">
+    <div class="date-badge" aria-hidden="true">
+      <span class="day">{{ event().startDate | date: 'd' }}</span>
+      <span class="month">{{ event().startDate | date: 'MMM' }}</span>
+    </div>
+    <mat-icon class="type-icon" aria-hidden="true">{{ typeIcons[event().type] }}</mat-icon>
+  </div>
+
+  <div class="body">
+    <p class="type-label">{{ typeLabels[event().type] }}</p>
+    <h2 class="event-title">{{ event().title }}</h2>
+    <p class="meta">
+      <mat-icon aria-hidden="true">schedule</mat-icon>
+      <time [attr.datetime]="event().startDate">
+        {{ event().startDate | date: 'EEEE d MMMM y, HH:mm' }}
+      </time>
+    </p>
+    <p class="meta">
+      <mat-icon aria-hidden="true">place</mat-icon>
+      <span>{{ event().venue }}, {{ event().city }}</span>
+    </p>
+    <p class="meta">
+      <mat-icon aria-hidden="true">group</mat-icon>
+      <span>{{ event().totalSeats }} places au total</span>
+    </p>
+  </div>
+
+  <div class="actions">
+    <ng-content />
+  </div>
+</article>
