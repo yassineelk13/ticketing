@@ -96,20 +96,14 @@ The first build downloads dependencies and takes a few minutes. When `docker com
 
 ### Frontend
 
-With the backend running, start the web application (requirements and details in [`frontend/README.md`](frontend/README.md)):
+`docker compose up -d --build` also starts the web application, served by nginx at <http://localhost:4300>. nginx forwards `/api/*` to the gateway on the Compose network. A few seconds after a cold start the gateway may not be listening yet, and the first calls can fail with a 502.
+
+For development with live reload, run the Angular dev server instead (requirements and details in [`frontend/README.md`](frontend/README.md)):
 
 ```bash
 cd frontend
 npm ci
 npm start        # http://localhost:4200
-```
-
-Or run the Docker image, which serves the application and forwards `/api/*` to the gateway:
-
-```bash
-docker build -t billetterie-frontend frontend
-docker run -p 4300:80 -e API_UPSTREAM=http://host.docker.internal:8080 \
-  --add-host=host.docker.internal:host-gateway billetterie-frontend
 ```
 
 ## Try it

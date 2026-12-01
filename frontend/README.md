@@ -72,6 +72,10 @@ nginx/        nginx configuration template used by the Docker image
 
 ## Docker
 
+The root `docker-compose.yml` has a `frontend` service built from this folder: `docker compose up -d --build` serves the application at <http://localhost:4300>, and nginx forwards `/api/` to the gateway (`API_UPSTREAM=http://api-gateway:8080`).
+
+To run the image on its own, against a gateway published on your machine:
+
 ```bash
 docker build -t billetterie-frontend frontend
 docker run -p 4300:80 -e API_UPSTREAM=http://host.docker.internal:8080 \
